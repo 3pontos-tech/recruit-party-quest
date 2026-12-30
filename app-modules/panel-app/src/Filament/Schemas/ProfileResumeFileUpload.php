@@ -46,7 +46,7 @@ class ProfileResumeFileUpload extends FileUpload
             persistOnServer: true,
         ));
 
-        $livewire->dispatch('queued');
+        $livewire->dispatch('processing');
 
         Notification::make()
             ->title(__('panel-app::pages/settings.resume_upload.notify_uploading'))

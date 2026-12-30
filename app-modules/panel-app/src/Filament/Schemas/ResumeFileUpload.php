@@ -39,6 +39,9 @@ class ResumeFileUpload extends FileUpload
         $livewire->canSkipResumeAnalysis = false;
 
         dispatch(new AiAnalyzeResumeJob($temporaryFile->getFilename(), auth()->user()->getKey()));
+
+        $livewire->dispatch('processing');
+
         Notification::make()
             ->title(__('panel-app::pages/onboarding.steps.cv.fields.cv_file_uploading'))
             ->info()
