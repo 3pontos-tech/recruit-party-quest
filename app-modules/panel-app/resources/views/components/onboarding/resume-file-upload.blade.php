@@ -8,7 +8,6 @@
     $automaticallyResizeImagesWidth = $getAutomaticallyResizeImagesWidth();
     $isAvatar = $isAvatar();
     $isMultiple = $isMultiple();
-    $key = $getKey();
     $statePath = $getStatePath();
     $isDisabled = $isDisabled();
     $hasImageEditor = $hasImageEditor();
@@ -35,27 +34,10 @@
                     automaticallyResizeImagesMode: @js($getAutomaticallyResizeImagesMode()),
                     automaticallyResizeImagesHeight: @js($automaticallyResizeImagesHeight),
                     automaticallyResizeImagesWidth: @js($automaticallyResizeImagesWidth),
-                    cancelUploadUsing: (fileKey) => {
-                        $wire.cancelUpload(`{{ $statePath }}.${fileKey}`)
-                    },
                     canEditSvgs: @js($canEditSvgs()),
                     confirmSvgEditingMessage: @js(__('filament-forms::components.file_upload.editor.svg.messages.confirmation')),
-                    deleteUploadedFileUsing: async (fileKey) => {
-                        return await $wire.callSchemaComponentMethod(
-                            @js($key),
-                            'deleteUploadedFile',
-                            { fileKey },
-                        )
-                    },
                     disabledSvgEditingMessage: @js(__('filament-forms::components.file_upload.editor.svg.messages.disabled')),
-                    getUploadedFilesUsing: async () => {
-                        return await Livewire.fireAction(
-                            $wire.__instance,
-                            'callSchemaComponentMethod',
-                            [@js($key), 'getUploadedFiles'],
-                            { async: true },
-                        )
-                    },
+                    downloadActionLabel: @js(__('filament-forms::components.file_upload.actions.download.label')),
                     hasCircleCropper: @js($hasCircleCropper),
                     hasImageEditor: @js($hasImageEditor),
                     imageEditorEmptyFillColor: @js($getImageEditorEmptyFillColor()),
@@ -83,51 +65,26 @@
                     maxSize: @js(($size = $getMaxSize()) ? "{$size}KB" : null),
                     mimeTypeMap: @js($getMimeTypeMap()),
                     minSize: @js(($size = $getMinSize()) ? "{$size}KB" : null),
+                    openActionLabel: @js(__('filament-forms::components.file_upload.actions.open.label')),
                     panelAspectRatio: @js($getPanelAspectRatio()),
                     panelLayout: @js($getPanelLayout()),
                     placeholder: @js($getPlaceholder()),
                     removeUploadedFileButtonPosition: @js($getRemoveUploadedFileButtonPosition()),
-                    removeUploadedFileUsing: async (fileKey) => {
-                        return await $wire.callSchemaComponentMethod(
-                            @js($key),
-                            'removeUploadedFile',
-                            { fileKey },
-                        )
-                    },
-                    reorderUploadedFilesUsing: async (fileKeys) => {
-                        return await $wire.callSchemaComponentMethod(
-                            @js($key),
-                            'reorderUploadedFiles',
-                            { fileKeys },
-                        )
-                    },
                     shouldAppendFiles: @js($shouldAppendFiles()),
                     shouldAutomaticallyUpscaleImagesWhenResizing: @js($shouldAutomaticallyUpscaleImagesWhenResizing()),
                     shouldOrientImageFromExif: @js($shouldOrientImagesFromExif()),
                     shouldTransformImage: @js($automaticallyCropImagesAspectRatio || $automaticallyResizeImagesHeight || $automaticallyResizeImagesWidth),
                     state: $wire.{{ $applyStateBindingModifiers("\$entangle('{$statePath}')") }},
+                    statePath: @js($statePath),
                     uploadButtonPosition: @js($getUploadButtonPosition()),
                     uploadingMessage: @js($getUploadingMessage()),
                     uploadProgressIndicatorPosition: @js($getUploadProgressIndicatorPosition()),
-                    uploadUsing: (fileKey, file, success, error, progress) => {
-                        $wire.dispatch('queued')
-                        $wire.upload(
-                            `{{ $statePath }}.${fileKey}`,
-                            file,
-                            () => {
-                                window.dispatchEvent(
-                                    new CustomEvent('update-bar', {
-                                        detail: { value: 50, status: 'processing' },
-                                    }),
-                                )
-
-                                $wire.dispatch('processing')
-                                success(fileKey)
-                            },
-                            error,
-                        )
-                    },
                 })"
+        x-init="
+            $el.addEventListener('FilePond:processfilestart', () =>
+                $wire.dispatch('queued'),
+            )
+        "
         wire:ignore
         wire:key="{{ $livewireKey }}.{{
             substr(
